@@ -1,0 +1,121 @@
+{% extends 'root.html' %}
+{% block content %}
+<section class="content" style="min-height: 100vh; background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); color: #fff; padding: 40px 20px;">
+  <h1 class="text-center" style="font-size: 36px; font-weight: bold; margin-bottom: 40px;">{{ TITLE }}</h1>
+  <div class="row" style="display: flex; justify-content: center;">
+    <div class="col-sm-10 col-sm-offset-1" style="background: rgba(255,255,255,0.1); border-radius: 10px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.3);">
+
+      <div class="alert alert-danger alert-dismissible" id="alert" style="display:none; background-color: rgba(255,0,0,0.8); border: none; color: #fff;">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true" style="color: #fff;">&times;</button>
+        <span class="message"></span>
+      </div>
+
+      <form method="POST" id="ballotForm" action="{% url 'submit_ballot' %}">
+        {% csrf_token %}
+        {{ ballot|safe }}
+        <div class="text-center" style="margin-top: 30px;">
+          <button type="button" class="btn" id="preview" style="background-color: #28a745; color: #fff; font-weight: bold; padding: 10px 25px; border-radius: 6px; border: none; margin-right: 15px;">
+            <i class="fa fa-file-text"></i> Preview
+          </button>
+          <button type="submit" class="btn" name="submit_vote" style="background-color: #007bff; color: #fff; font-weight: bold; padding: 10px 25px; border-radius: 6px; border: none;">
+            <i class="fa fa-check-square-o"></i> Submit
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</section>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+  $(function () {
+    $('.content').iCheck({
+      checkboxClass: 'icheckbox_flat-green',
+      radioClass: 'iradio_flat-green'
+    });
+
+    $(document).on('click', '.reset', function (e) {
+      e.preventDefault();
+      var desc = $(this).data('desc');
+      $('.' + desc).iCheck('uncheck');
+    });
+
+    $(document).on('click', '.platform', function (e) {
+      e.preventDefault();
+      $('#bio').modal('show');
+      var platform = $(this).data('bio');
+      var fullname = $(this).data('fullname');
+      $('.candidate').html(fullname);
+      $('#plat_view').html(platform);
+    });
+
+    $('#preview').click(function (e) {
+      e.preventDefault();
+      var form = $('#ballotForm').serialize();
+      if (form.search("&") < 0 || form == '') {
+        toastr.error('You must vote at least one candidate', "Preview Error");
+      } else {
+        $.ajax({
+          type: 'POST',
+          url: '{% url "preview_vote" %}',
+          data: form,
+          dataType: 'json',
+          success: function (response) {
+            if (response.error) {
+              var errmsg = '';
+              var messages = response.message;
+              for (i in messages) {
+                errmsg += messages[i];
+              }
+              toastr.error(errmsg, "Preview Error")
+            } else {
+              $('#preview_modal').modal('show');
+              $('#preview_body').html(response.list);
+            }
+          }
+        });
+      }
+    });
+  });
+</script>
+{% endblock custom_js %}
+
+{% block modal %}
+<!-- Candidate Bio Modal -->
+<div class="modal fade" id="bio">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius: 10px;">
+      <div class="modal-header" style="background: #343a40; color: #fff;">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff;"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title"><b><span class="candidate"></span></b></h4>
+      </div>
+      <div class="modal-body" style="background-color: #f8f9fa; color: #212529;">
+        <p id="plat_view"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="preview_modal">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius: 10px;">
+      <div class="modal-header" style="background: #17a2b8; color: white;">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff;"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title">Vote Preview</h4>
+      </div>
+      <div class="modal-body" style="background-color: #f8f9fa; color: #212529;">
+        <div id="preview_body"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-flat pull-left" data-dismiss="modal"><i class="fa fa-close"></i> Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock modal %}

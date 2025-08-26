@@ -1,0 +1,78 @@
+{% extends 'root.html' %}
+{% block content %}
+<section class="content" style="min-height: 100vh; background: linear-gradient(135deg, #2b5876, #4e4376); padding: 40px 20px; color: white;">
+  <div class="row" style="display: flex; justify-content: center;">
+    <div class="col-xs-10 col-xs-offset-1" id="content" style="
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);">
+    </div>
+  </div>
+</section>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+  $(function(){
+    fetch();
+
+    $(document).on('click', '.reset', function(e){
+      e.preventDefault();
+      var desc = $(this).data('desc');
+      $('.'+desc).iCheck('uncheck');
+    });
+
+    $(document).on('click', '.moveup', function(e){
+      e.preventDefault();
+      var id = $(this).data('id');
+      $('#'+id).animate({
+        'marginTop' : "-300px"
+      });
+      $.ajax({
+        type: 'GET',
+        url: '{% url "update_ballot_position" 1 "up" %}'.replace(1, id),
+        dataType: 'json',
+        success: function(response){
+          if(!response.error){
+            fetch();
+          }
+        }
+      });
+    });
+
+    $(document).on('click', '.movedown', function(e){
+      e.preventDefault();
+      var id = $(this).data('id');
+      $('#'+id).animate({
+        'marginTop' : "+300px"
+      });
+      $.ajax({
+        type: 'GET',
+        url: '{% url "update_ballot_position" 1 "down" %}'.replace(1, id),
+        dataType: 'json',
+        success: function(response){
+          if(!response.error){
+            fetch();
+          }
+        }
+      });
+    });
+
+  });
+
+  function fetch(){
+    $.ajax({
+      type: 'GET',
+      url: '{% url "fetch_ballot" %}',
+      dataType: 'json',
+      success: function(response){
+        $('#content').html(response).iCheck({
+          checkboxClass: 'icheckbox_flat-green',
+          radioClass: 'iradio_flat-green'
+        });
+      }
+    });
+  }
+</script>
+{% endblock custom_js %}

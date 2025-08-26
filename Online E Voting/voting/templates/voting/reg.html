@@ -1,0 +1,113 @@
+{% extends "voting/base.html" %}
+{% block content %}
+<div class="register-box">
+  <div class="login-logo">
+    <b>Voting System</b>
+  </div>
+
+  <div class="login-box-body">
+    <form id="registrationForm" action="{% url 'account_register' %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for field in form1 %}
+      <div class="form-group has-feedback">
+        <span class="text-danger">{{field.errors}}</span>
+        {{field.label_tag}}
+        {{field}}
+      </div>
+      {% endfor %}
+
+      {% for field in form2 %}
+      <div class="form-group has-feedback">
+        <span class="text-danger">{{field.errors}}</span>
+        {{field.label_tag}}
+        {{field}}
+      </div>
+      {% endfor %}
+
+      <div class="form-group">
+        <label><strong>Face Image Capture (10 Images Required)</strong></label>
+        <video id="camera" autoplay style="width: 100%; border-radius: 10px; border: 2px solid #ccc;"></video>
+        <button type="button" id="captureBtn" class="btn btn-primary btn-block mt-2">Capture Image</button>
+        <div id="capturedImagesContainer" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+        <div id="hiddenImageInputs"></div>
+      </div>
+
+      <div class="row">
+        <div class="col-xs-6">
+          <button type="submit" class="btn btn-primary btn-block btn-flat">
+            <i class="fa fa-user-plus"></i> Register
+          </button>
+        </div>
+        <div class="col-xs-6">
+          <a class="btn btn-success btn-block btn-flat" href="{% url 'account_login' %}">
+            <i class="fa fa-sign-in"></i> Log In
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const video = document.getElementById('camera');
+  const captureBtn = document.getElementById('captureBtn');
+  const capturedImagesContainer = document.getElementById('capturedImagesContainer');
+  const hiddenImageInputs = document.getElementById('hiddenImageInputs');
+  let capturedImages = 0;
+
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(function (stream) {
+      video.srcObject = stream;
+    })
+    .catch(function (err) {
+      alert('Error accessing camera: ' + err);
+    });
+
+  captureBtn.addEventListener('click', function () {
+    if (capturedImages >= 10) {
+      alert('You have already captured 10 images');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    canvas.toBlob(function (blob) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(blob);
+      img.style = "width:100px;height:100px;border:1px solid #ccc;object-fit:cover;border-radius:5px;";
+      capturedImagesContainer.appendChild(img);
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.name = `face_image_${capturedImages + 1}`;
+      fileInput.style.display = 'none';
+
+      const file = new File([blob], `face_image_${capturedImages + 1}.jpg`, { type: 'image/jpeg' });
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      fileInput.files = dataTransfer.files;
+
+      hiddenImageInputs.appendChild(fileInput);
+      capturedImages++;
+
+      if (capturedImages >= 10) {
+        captureBtn.disabled = true;
+        captureBtn.textContent = 'Images Captured';
+      }
+    }, 'image/jpeg');
+  });
+
+  document.getElementById('registrationForm').addEventListener('submit', function (event) {
+    if (capturedImages < 10) {
+      event.preventDefault();
+      alert('Please capture 10 images before submitting');
+    }
+  });
+});
+</script>
+{% endblock content %}

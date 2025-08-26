@@ -1,0 +1,94 @@
+{% extends 'root.html' %}
+{% block content %}
+<section class="content" style="background: linear-gradient(to right, #0f2027, #203a43, #2c5364); padding: 20px; border-radius: 10px;">
+  <div class="row">
+    <div class="col-xs-12">
+      <div class="box" style="background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+        <div class="box-header with-border" style="padding: 15px; border-bottom: 1px solid #ddd;">
+          <a href="#reset" data-toggle="modal" class="btn btn-danger btn-sm btn-flat" style="background: linear-gradient(to right, #cb2d3e, #ef473a); color: white;"><i class="fa fa-refresh"></i> Reset</a>
+        </div>
+        <div class="box-body" style="padding: 20px;">
+          <table id="example1" class="table table-bordered table-hover table-striped" style="background-color: white;">
+            <thead style="background: linear-gradient(to right, #232526, #414345); color: white;">
+              <tr>
+                <th>Voter's Name</th>
+                <th>Candidate Voted For</th>
+                <th>Position</th>
+              </tr>
+            </thead>
+            <tbody style="color: #333;">
+              {% for vote in votes %}
+              <tr>
+                <td>{{ vote.voter }}</td>
+                <td>{{ vote.candidate }}</td>
+                <td>{{ vote.position }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}
+
+{% block modal %}
+<!-- Reset Modal -->
+<div class="modal fade" id="reset">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius: 10px;">
+      <div class="modal-header" style="background: linear-gradient(to right, #cb2d3e, #ef473a); color: white;">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:white;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <h4 class="modal-title"><b>Resetting Votes</b></h4>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <p style="font-size: 16px;">RESET VOTES</p>
+        <h4 style="color: #a94442;">This will delete all votes.</h4>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default btn-flat pull-left" data-dismiss="modal" style="background-color: #ccc;"><i class="fa fa-close"></i> Close</button>
+        <a href="{% url 'resetVote' %}" class="btn btn-danger btn-flat" style="background: linear-gradient(to right, #ff4b1f, #ff9068); color: white;"><i class="fa fa-refresh"></i> Reset</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock modal %}
+
+{% block custom_js %}
+<script>
+  $(function () {
+    $(document).on('click', '.edit', function (e) {
+      e.preventDefault();
+      $('#edit').modal('show');
+      var id = $(this).data('id');
+      getRow(id);
+    });
+
+    $(document).on('click', '.delete', function (e) {
+      e.preventDefault();
+      $('#delete').modal('show');
+      var id = $(this).data('id');
+      getRow(id);
+    });
+  });
+
+  function getRow(id) {
+    $.ajax({
+      type: 'GET',
+      url: '{% url "viewCandidate" %}',
+      data: {
+        id: id
+      },
+      dataType: 'json',
+      success: function (response) {
+        $('.id').val(id);
+        $('.display_form').html(response.form);
+        $('.fullname').html(response.fullname);
+      }
+    });
+  }
+</script>
+{% endblock custom_js %}

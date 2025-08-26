@@ -1,0 +1,134 @@
+{% extends 'root.html' %}
+{% load static %}
+{% block content %}
+<section class="content" style="padding: 20px; background: linear-gradient(to right, #4b6cb7, #182848); min-height: 100vh; color: white;">
+
+  <div class="row" style="margin-bottom: 30px;">
+    <div class="col-lg-3 col-xs-6">
+      <div style="background: linear-gradient(135deg, #00c6ff, #0072ff); color: white; padding: 20px; border-radius: 10px;">
+        <div>
+          <h3>{{ position_count }}</h3>
+          <p>No. of Positions</p>
+        </div>
+        <div>
+          <i class="fa fa-tasks" style="font-size: 30px;"></i>
+        </div>
+        <a href="{% url 'viewPositions' %}" style="color: white; text-decoration: underline;">More Info <i class="fa fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-xs-6">
+      <div style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white; padding: 20px; border-radius: 10px;">
+        <div>
+          <h3>{{ candidate_count }}</h3>
+          <p>No. of Candidates</p>
+        </div>
+        <div>
+          <i class="fa fa-black-tie" style="font-size: 30px;"></i>
+        </div>
+        <a href="{% url 'viewCandidates' %}" style="color: white; text-decoration: underline;">More Info <i class="fa fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-xs-6">
+      <div style="background: linear-gradient(135deg, #396afc, #2948ff); color: white; padding: 20px; border-radius: 10px;">
+        <div>
+          <h3>{{ voters_count }}</h3>
+          <p>Total Voters</p>
+        </div>
+        <div>
+          <i class="fa fa-users" style="font-size: 30px;"></i>
+        </div>
+        <a href="{% url 'adminViewVoters' %}" style="color: white; text-decoration: underline;">More Info <i class="fa fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-xs-6">
+      <div style="background: linear-gradient(135deg, #f85032, #e73827); color: white; padding: 20px; border-radius: 10px;">
+        <div>
+          <h3>{{ voted_voters_count }}</h3>
+          <p>Voters Voted</p>
+        </div>
+        <div>
+          <i class="fa fa-edit" style="font-size: 30px;"></i>
+        </div>
+        <a href="{% url 'viewVotes' %}" style="color: white; text-decoration: underline;">More Info <i class="fa fa-arrow-circle-right"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-bottom: 20px;">
+    <div class="col-xs-12">
+      <h3 style="border-bottom: 2px solid white; padding-bottom: 10px;">Votes Tally</h3>
+    </div>
+  </div>
+
+  {% for position in positions %}
+  {% if not forloop.counter|divisibleby:2 %}
+  <div class="row">
+  {% endif %}
+    <div class="col-sm-6">
+      <div style="background: linear-gradient(to right, #232526, #414345); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+        <h4 style="color: #00ffff;"><b>{{ position.name }}</b></h4>
+        <div style="background-color: #f4f4f4; padding: 10px; border-radius: 10px;">
+          <canvas id='{{ position.name|slugify }}' style='height:200px; width:100%;'></canvas>
+        </div>
+      </div>
+    </div>
+  {% if forloop.counter|divisibleby:2 %}
+  </div>
+  {% endif %}
+  {% endfor %}
+
+  {% if not forloop.counter|divisibleby:2 %}
+  </div>
+  {% endif %}
+
+</section>
+{% endblock content %}
+
+{% block custom_js %}
+<script src="{% static 'bower_components/chart.js/Chart.js' %}"></script>
+<script src="{% static 'bower_components/chart.js/Chart.HorizontalBar.js' %}"></script>
+
+{% for key, value in chart_data.items %}
+<script>
+  $(function() {
+    var rowid = '{{ value.pos_id }}';
+    var description = '{{ key|safe|slugify }}';
+    var barChartCanvas = $('#' + description).get(0).getContext('2d');
+    var barChart = new Chart(barChartCanvas);
+    var barChartData = {
+      labels: {{ value.candidates|safe }},
+      datasets: [{
+        label: 'Votes',
+        fillColor: 'rgba(0,191,255,0.9)',
+        strokeColor: 'rgba(0,191,255,0.8)',
+        pointColor: '#1E90FF',
+        pointStrokeColor: 'rgba(0,191,255,1)',
+        pointHighlightFill: '#fff',
+        pointHighlightStroke: 'rgba(0,191,255,1)',
+        data: {{ value.votes|safe }}
+      }]
+    };
+    var barChartOptions = {
+      scaleBeginAtZero: true,
+      scaleShowGridLines: true,
+      scaleGridLineColor: 'rgba(255,255,255,.05)',
+      scaleGridLineWidth: 1,
+      scaleShowHorizontalLines: true,
+      scaleShowVerticalLines: true,
+      barShowStroke: true,
+      barStrokeWidth: 2,
+      barValueSpacing: 5,
+      barDatasetSpacing: 1,
+      responsive: true,
+      maintainAspectRatio: true
+    };
+
+    barChartOptions.datasetFill = false;
+    var myChart = barChart.HorizontalBar(barChartData, barChartOptions);
+  });
+</script>
+{% endfor %}
+{% endblock custom_js %}

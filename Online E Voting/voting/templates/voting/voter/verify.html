@@ -1,0 +1,71 @@
+{% extends 'root.html' %}
+{% block content %}
+<section class="content" style="min-height: 100vh; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: #fff; padding: 40px 20px;">
+  <h1 class="text-center" style="font-size: 36px; font-weight: bold; margin-bottom: 40px;">{{ TITLE }}</h1>
+  <div class="row" style="display: flex; justify-content: center;">
+    <div class="col-sm-10 col-sm-offset-1" style="background: rgba(255,255,255,0.08); border-radius: 10px; padding: 30px; box-shadow: 0 0 12px rgba(0,0,0,0.4);">
+
+      <div class="alert alert-danger alert-dismissible" id="alert" style="display:none; background-color: rgba(255,0,0,0.8); border: none; color: #fff;">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true" style="color: white;">&times;</button>
+        <span class="message"></span>
+      </div>
+
+      <form method="POST" id="ballotForm" action="{% url 'verify_otp' %}">
+        {% csrf_token %}
+        <div class="box box-solid" style="background-color: transparent;">
+          <div class="box-header with-border">
+            <h3 class="box-title" style="font-weight: bold;">Please verify ownership of this account.</h3>
+            <hr style="border-color: rgba(255,255,255,0.3);" />
+          </div>
+          <div class="box-body">
+            <div id="candidate_list" style="margin-bottom: 10px;">
+              <p>
+                <span class="pull-right">
+                  <a id="request_otp" class="btn btn-success btn-sm btn-flat" style="padding: 6px 15px;"><i class="fa fa-refresh"></i> Request OTP</a>
+                </span>
+              </p>
+            </div>
+            <ul style="padding-left: 0;">
+              <p>Kindly provide the OTP sent to your phone number ending with <strong>**-***-*{{ request.user.voter.phone|slice:"7:" }}</strong></p>
+            </ul>
+            <hr style="border-color: rgba(255,255,255,0.2);" />
+            <div class="form-group has-feedback">
+              <input type="text" class="form-control" name="otp" placeholder="OTP" required
+                     style="border-radius: 5px; padding: 10px;">
+              <span class="glyphicon glyphicon-lock form-control-feedback" style="color: #999;"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-flat" name="verify"
+                    style="margin-top: 10px; padding: 8px 20px;"><i class="fa fa-check-square-o"></i> Verify OTP</button>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</section>
+{% endblock content %}
+
+{% block custom_js %}
+<script>
+  $("#request_otp").click(function () {
+    var button = $("#request_otp");
+    button.attr("disabled", true);
+    $.ajax({
+      url: "{% url 'resend_otp' %}",
+      type: 'GET',
+      success: function (response) {
+        if (response.error) {
+          toastr.error(response.data, "Error occurred while sending OTP");
+        } else {
+          toastr.success(response.data, "OTP Response");
+        }
+        button.attr("disabled", false);
+      },
+      error: function () {
+        toastr.error("Please try again later", "Error");
+        button.attr("disabled", false);
+      }
+    });
+  });
+</script>
+{% endblock custom_js %}

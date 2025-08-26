@@ -1,0 +1,40 @@
+{% load static %}
+<aside class="main-sidebar" style="background: linear-gradient(to bottom, #1f1c2c, #928dab); color: white;">
+  <!-- sidebar: style can be found in sidebar.less -->
+  <section class="sidebar" style="padding: 20px; background: transparent;">
+
+    <!-- Sidebar user panel -->
+    <div class="user-panel" style="margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px;">
+      <div class="pull-left image">
+        <img src="{% static 'images/userplaceholder.png' %}" class="img-circle" alt="User Image" style="width: 45px; height: 45px; border: 2px solid white;">
+      </div>
+      <div class="pull-left info" style="padding-left: 10px; color: white;">
+        <p style="margin: 0; font-weight: bold;">{{ request.user }}</p>
+        <a style="color: #0f0;"><i class="fa fa-circle"></i> Online</a>
+      </div>
+    </div>
+
+    <!-- Sidebar menu -->
+    <ul class="sidebar-menu" data-widget="tree" style="list-style: none; padding: 0; font-size: 15px;">
+      {% if request.user.user_type == '1' %}
+        <li class="header" style="color: #fff; font-size: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.2);">REPORTS</li>
+        <li><a href="{% url 'adminDashboard' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a></li>
+        <li><a href="{% url 'viewVotes' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><span class="glyphicon glyphicon-lock"></span> <span>Votes</span></a></li>
+
+        <li class="header" style="color: #fff; font-size: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.2);">MANAGE</li>
+        <li><a href="{% url 'adminViewVoters' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><i class="fa fa-users"></i> <span>Voters</span></a></li>
+        <li><a href="{% url 'viewPositions' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><i class="fa fa-tasks"></i> <span>Positions</span></a></li>
+        <li><a href="{% url 'viewCandidates' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><i class="fa fa-black-tie"></i> <span>Candidates</span></a></li>
+
+        <li class="header" style="color: #fff; font-size: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.2);">SETTINGS</li>
+        <li><a href="{% url 'ballot_position' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><i class="fa fa-file-text"></i> <span>Ballot Position</span></a></li>
+        <li><a href="#config" data-toggle="modal" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1); margin-bottom: 5px;"><i class="fa fa-font"></i> <span>Election Title</span></a></li>
+      {% endif %}
+
+      <li class="header" style="color: #fff; font-size: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.2); margin-top: 15px;">EXIT</li>
+      <li><a href="{% url 'account_logout' %}" style="color: white; display: block; padding: 10px; border-radius: 5px; transition: 0.3s; background: rgba(255,255,255,0.1);"><i class="fa fa-power-off"></i> <span>Logout</span></a></li>
+    </ul>
+
+  </section>
+  <!-- /.sidebar -->
+</aside>

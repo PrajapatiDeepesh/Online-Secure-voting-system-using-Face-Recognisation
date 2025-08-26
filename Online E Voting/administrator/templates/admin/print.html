@@ -1,0 +1,47 @@
+{% load static %}
+<html lang="en">
+<head>
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{% static 'bower_components/bootstrap/dist/css/bootstrap.min.css' %}">
+</head>
+<body style="background: linear-gradient(to right, #2c3e50, #3498db); padding: 30px; font-family: Arial, sans-serif; color: #fff;">
+
+  <div style="margin-bottom: 40px; text-align: center; font-weight: bold; font-size: 36px; color: #ffffff;">
+    {{ title }} Result
+  </div>
+
+  {% for key, value in positions.items %}
+  <table class="table table-bordered" style="background-color: white; color: #333; margin-bottom: 50px; border-radius: 10px; overflow: hidden;">
+    <thead>
+      <tr>
+        <th colspan="3" class="text-center" style="background: linear-gradient(to right, #00c6ff, #0072ff); color: white; font-size: 18px;">
+          {{ key }} | Maximum Number Of Winners: {{ value.max_vote }}
+        </th>
+      </tr>
+      <tr style="background: linear-gradient(to right, #667eea, #764ba2); color: white;">
+        <th class="text-center" style="width: 5%;">#</th>
+        <th class="text-center" style="width: 60%;">Candidate Name</th>
+        <th class="text-center" style="width: 35%;">Total Votes Recorded</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for data in value.candidate_data %}
+      <tr>
+        <td class="text-center">{{ forloop.counter }}</td>
+        <td class="text-center">{{ data.name }}</td>
+        <td class="text-center">{{ data.votes }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3" class="text-center">No Candidates Vying For This Position</td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <th colspan="3" class="text-center" style="background: #ecf0f1; color: #2c3e50;">{{ value.winner|safe }}</th>
+      </tr>
+    </tbody>
+  </table>
+  {% endfor %}
+
+</body>
+</html>

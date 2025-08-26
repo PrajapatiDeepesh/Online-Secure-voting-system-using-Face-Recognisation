@@ -1,0 +1,105 @@
+{% load static %}
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <title>Online Voting System</title>
+
+  <!-- External Stylesheets -->
+  <link rel="stylesheet" href="{% static 'bower_components/bootstrap/dist/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'plugins/iCheck/all.css' %}">
+  <link rel="stylesheet" href="{% static 'bower_components/font-awesome/css/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/css/AdminLTE.min.css' %}">
+  <link rel="stylesheet" href="{% static 'bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'bower_components/bootstrap-daterangepicker/daterangepicker.css' %}">
+  <link rel="stylesheet" href="{% static 'plugins/timepicker/bootstrap-timepicker.min.css' %}">
+  <link rel="stylesheet" href="{% static 'bower_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/css/skins/_all-skins.min.css' %}">
+  <link rel="stylesheet" href="{% static 'toastr/toastr.min.css' %}">
+  
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+
+  <!-- IE Support -->
+  <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+  <![endif]-->
+
+  <!-- Inline Styles (Redesigned with Gradient UI) -->
+  <style>
+    body {
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      font-family: 'Source Sans Pro', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #fff;
+    }
+
+    .bold {
+      font-weight: bold;
+    }
+
+    #candidate_list {
+      margin-top: 20px;
+    }
+
+    #candidate_list ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    #candidate_list ul li {
+      margin: 0 30px 30px 0;
+      vertical-align: top;
+    }
+
+    .clist {
+      margin-left: 20px;
+      background: linear-gradient(to right, #314755, #26a0da);
+      padding: 15px;
+      border-radius: 8px;
+      color: #fff;
+    }
+
+    .cname {
+      font-size: 25px;
+      font-weight: 600;
+    }
+
+    a, a:hover, a:focus {
+      color: #ffd700;
+      text-decoration: none;
+    }
+
+    table thead {
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #fff;
+    }
+
+    .btn {
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .btn-flat {
+      box-shadow: none;
+    }
+
+    .modal-content {
+      background: linear-gradient(to right, #232526, #414345);
+      color: #fff;
+      border-radius: 8px;
+    }
+
+    .modal-header, .modal-footer {
+      border: none;
+    }
+
+    .main-header, .main-footer, .box-header {
+      background: linear-gradient(to right, #283e51, #485563);
+      color: #fff;
+      border: none;
+    }
+  </style>
+</head>

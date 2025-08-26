@@ -1,0 +1,121 @@
+{% load static %}
+<!-- jQuery 3 -->
+<script src="{% static 'bower_components/jquery/dist/jquery.min.js' %}"></script>
+<script src="{% static 'bower_components/jquery-ui/jquery-ui.min.js' %}"></script>
+<!-- Bootstrap 3.3.7 -->
+<script src="{% static 'bower_components/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+<!-- iCheck 1.0.1 -->
+<script src="{% static 'plugins/iCheck/icheck.min.js' %}"></script>
+<script src="{% static 'bower_components/moment/moment.js' %}"></script>
+<!-- DataTables -->
+<script src="{% static 'bower_components/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'bower_components/datatables.net-bs/js/dataTables.bootstrap.min.js' %}"></script>
+<!-- SlimScroll -->
+<script src="{% static 'bower_components/jquery-slimscroll/jquery.slimscroll.min.js' %}"></script>
+<!-- FastClick -->
+<script src="{% static 'bower_components/fastclick/lib/fastclick.js' %}"></script>
+<!-- AdminLTE App -->
+<script src="{% static 'dist/js/adminlte.min.js' %}"></script>
+<!-- Toastr -->
+<script src="{% static 'toastr/toastr.min.js' %}"></script>
+
+<!-- Custom Styling for Table & Toast -->
+<style>
+  /* DataTable background and text styles */
+  .dataTables_wrapper {
+    background: linear-gradient(to right, #232526, #414345);
+    color: white !important;
+    padding: 20px;
+    border-radius: 10px;
+  }
+
+  table.dataTable {
+    color: white !important;
+    background-color: transparent;
+  }
+
+  .dataTables_filter input,
+  .dataTables_length select {
+    background-color: #1e1e1e;
+    color: #fff;
+    border: 1px solid #666;
+    padding: 5px;
+    border-radius: 4px;
+  }
+
+  /* Toastr styling */
+  .toast {
+    background-image: linear-gradient(to right, #141e30, #243b55) !important;
+    color: white !important;
+    font-weight: bold;
+  }
+
+  .toast-success {
+    background-image: linear-gradient(to right, #56ab2f, #a8e063) !important;
+  }
+
+  .toast-error {
+    background-image: linear-gradient(to right, #e53935, #e35d5b) !important;
+  }
+
+  .toast-warning {
+    background-image: linear-gradient(to right, #f7971e, #ffd200) !important;
+    color: black !important;
+  }
+
+  .toast-info {
+    background-image: linear-gradient(to right, #00c6ff, #0072ff) !important;
+  }
+</style>
+
+<script>
+  $(function () {
+    // Initialize DataTable
+    $('#example1').DataTable();
+
+    var bookTable = $('#booklist').DataTable({
+      'paging': true,
+      'lengthChange': false,
+      'searching': true,
+      'ordering': true,
+      'info': false,
+      'autoWidth': false
+    });
+
+    // Live Search
+    $('#searchBox').on('keyup', function () {
+      bookTable.search(this.value).draw();
+    });
+  });
+</script>
+
+<script>
+  $(function () {
+    // Highlight current menu item
+    var url = window.location;
+
+    // Sidebar menu
+    $('ul.sidebar-menu a').filter(function () {
+      return this.href == url;
+    }).parent().addClass('active');
+
+    // Treeview
+    $('ul.treeview-menu a').filter(function () {
+      return this.href == url;
+    }).parentsUntil(".sidebar-menu > .treeview-menu").addClass('active');
+  });
+</script>
+
+{% if messages %}
+  {% for message in messages %}
+    <script>
+      toastr.options = {
+        "closeButton": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "timeOut": "5000"
+      };
+      toastr.{{ message.tags }}('{{ message }}', '{{ message.tags|title }}');
+    </script>
+  {% endfor %}
+{% endif %}
